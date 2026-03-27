@@ -1,0 +1,157 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des tâches{% endblock %}
+
+{% block stylesheets %}
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f9f9f9;
+            color: #333;
+        }
+        .container {
+            max-width: 75%;
+            margin: 40px auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .header-actions h1 {
+            margin: 0;
+            padding: 0;
+            border: none;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #f4f4f4;
+        }
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        .status {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            color: white;
+            font-weight: bold;
+        }
+
+        .status-todo { background-color: #6c757d; }
+        .status-in_progress { background-color: #007bff; }
+        .status-done { background-color: #28a745; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: auto;
+            min-width: 80px;
+
+            padding: 6px 12px;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 0.85em;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            line-height: 1.2;
+            margin: 2px;
+            vertical-align: middle;
+        }
+
+        form button.btn-delete {
+            width: auto;
+            margin: 0;
+        }
+
+        .btn-add {
+            background-color: #28a745;
+            font-size: 0.9em;
+            padding: 8px 16px;
+            font-weight: bold;
+            min-width: auto;
+        }
+
+        .btn-add:hover { background-color: #218838; }
+
+        .btn-edit { background-color: #ffc107; color: #333; }
+        .btn-edit:hover { background-color: #e0a800; }
+
+        .btn-delete { background-color: #dc3545; }
+        .btn-delete:hover { background-color: #c82333; }
+
+        .empty {
+            text-align: center;
+            font-style: italic;
+            color: #888;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="container">
+
+        <div class="header-actions">
+            <h1>Liste de toutes les tâches</h1>
+            <a href="{{ path('add_task') }}" class="btn btn-add">+ Ajouter une tâche</a>
+        </div>
+
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Titre</th>
+                <th>Description</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for task in tasks %}
+                <tr>
+                    <td>{{ task.id }}</td>
+                    <td>{{ task.title }}</td>
+                    <td>{{ task.description }}</td>
+                    <td>
+                        <span class="status status-{{ task.status }}">{{ task.status }}</span>
+                    </td>
+                    <td>
+                        <a href="{{ path('edit_task', {'id': task.id}) }}" class="btn btn-edit">Modifier</a>
+
+                        <form method="post" action="{{ path('delete_task', {'id': task.id}) }}" onsubmit="return confirm('Es-tu sûr de vouloir supprimer cette tâche ?');" style="display: inline-block;">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ task.id) }}">
+                            <button class="btn btn-delete">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5" class="empty">Aucune tâche pour le moment.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}
